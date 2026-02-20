@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Yazboz</title>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body class="mode-tekli">
+
+  <!-- 1) ANA EKRAN -->
+  <section id="homeMain" class="screen home">
+    <div class="card">
+      <h1 class="app-title">Yazboz</h1>
+      <button class="primary-btn btn-101" id="btnGo101">101 Okey</button>
+      <button class="primary-btn btn-okey" id="btnGoOkey" style="margin-top:10px;">Okey</button>
+      <div class="subtext">Skor yaz-boz • Mobil</div>
+    </div>
+  </section>
+
+  <!-- 2) 101 MOD SEÇİM -->
+  <section id="modeScreen" class="screen home hidden">
+    <div class="card">
+      <h2 class="app-title" id="modeTitle">101 Okey</h2>
+      <div class="subtext" id="modeHint" style="margin-top:6px;">Tekli / Eşli seç</div>
+
+      <button class="primary-btn btn-tekli" id="btnTekli">Tekli</button>
+      <button class="primary-btn btn-esli" id="btnEsli" style="margin-top:10px;">Eşli</button>
+
+      <button class="chip back-chip" id="btnBackHome" style="margin-top:12px;width:100%;">Geri</button>
+    </div>
+  </section>
+<!-- 3) OYUN -->
+  <section id="gameScreen" class="screen game hidden">
+    <header class="topbar">
+      <div class="topbar-left">
+        <span class="badge" id="modeBadge">Tekli</span>
+        <span class="round">El: <span id="roundNo">1</span></span>
+      </div>
+      <div class="topbar-right">
+        <button class="chip" id="btnUndo">Geri Al</button>
+        <button class="chip" id="btnMenu">Menü</button>
+      </div>
+    </header>
+
+    <main class="main">
+      <div class="table-wrap">
+        <table class="score-table" id="scoreTable">
+          <thead>
+            <tr id="nameRow"></tr>
+          </thead>
+          <tbody id="handsBody"></tbody>
+          <tfoot>
+            <tr id="totalRow"></tr>
+          </tfoot>
+        </table>
+      </div>
+
+      <div class="hint">
+        Hücreye dokun → Taş gir. Kaydet → otomatik sıradaki sütuna geçer.
+      </div>
+    </main>
+  </section>
+
+  <!-- ENTRY SHEET -->
+  <div id="sheetBackdrop" class="backdrop hidden"></div>
+  <div id="entrySheet" class="sheet hidden" role="dialog" aria-modal="true">
+    <div class="sheet-header">
+      <div class="sheet-title">
+        <div class="sheet-player" id="sheetPlayerName">Oyuncu</div>
+        <div class="sheet-sub" id="sheetSub">El girişi</div>
+      </div>
+      <button class="icon-btn" id="btnCloseSheet" aria-label="Kapat">✕</button>
+    </div>
+
+    <div class="sheet-body">
+      <div class="field">
+        <label class="label">TAŞ</label>
+        <input id="stoneInput" class="input" type="number" inputmode="numeric" min="0" placeholder="0"/>
+        <div class="mini-note" id="stoneLockNote"></div>
+      </div>
+
+      <div class="toggles">
+        <button class="toggle" id="tgCeza">CEZA +101</button>
+        <button class="toggle" id="tgKafa">KAFA -101</button>
+        <button class="toggle wide" id="tg800">Elden Biter (diğerleri +400)</button>
+      </div>
+
+      <div class="finisher">
+        <div class="section-title">El Bitir</div>
+        <div class="finisher-row">
+          <button class="finisher-btn" data-type="SILER">SİLER</button>
+          <button class="finisher-btn" data-type="OKEY">OKEY</button>
+          <button class="finisher-btn elden-btn" data-type="ELDEN">Elden Okey</button>
+          <button class="finisher-btn" data-type="CIFT">ÇİFT</button>
+        </div>
+        <div class="mini-note">
+          Bitiren taş yazamaz 🔒 • Elden Okey: diğerleri +800 • ÇİFT: sadece TAŞ ×2 (ceza/kafa/400/800 çarpılmaz)
+        </div>
+      </div>
+    </div>
+
+    <div class="sheet-footer">
+      <button class="secondary-btn" id="btnClear">Temizle</button>
+      <button class="primary-btn small" id="btnSave">Kaydet</button>
+    </div>
+  </div>
+
+  <!-- NAME SHEET -->
+  <div id="nameBackdrop" class="backdrop hidden"></div>
+  <div id="nameSheet" class="sheet hidden" role="dialog" aria-modal="true">
+    <div class="sheet-header">
+      <div class="sheet-title">
+        <div class="sheet-player">İsim Değiştir</div>
+        <div class="sheet-sub" id="nameSub">Oyuncu</div>
+      </div>
+      <button class="icon-btn" id="btnCloseName" aria-label="Kapat">✕</button>
+    </div>
+    <div class="sheet-body">
+      <div class="field">
+        <label class="label">Yeni İsim</label>
+        <input id="nameInput" class="input" type="text" maxlength="12" placeholder="İsim"/>
+        <div class="mini-note">Boş olamaz • 12 karakter</div>
+      </div>
+    </div>
+    <div class="sheet-footer">
+      <button class="secondary-btn" id="btnCancelName">İptal</button>
+      <button class="primary-btn small" id="btnSaveName">Kaydet</button>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+
+  <!-- OKEY START SCORE POPUP -->
+  <div id="okeyStartPopup" class="backdrop hidden"></div>
+  <div id="okeyStartBox" class="sheet hidden">
+    <div class="sheet-header">
+      <div class="sheet-title">
+        <div class="sheet-player">Başlangıç Puanı</div>
+        <div class="sheet-sub">Bir değer seç</div>
+      </div>
+    </div>
+    <div class="sheet-body" id="okeyStartOptions" style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;">
+    </div>
+  </div>
+
+
+  <!-- OKEY GAME SCREEN -->
+  <section id="okeyGameScreen" class="screen game hidden">
+    <header class="topbar">
+      <div class="topbar-left">
+        <span class="badge">Okey Tekli</span>
+      </div>
+      <div class="topbar-right">
+        <button class="chip" id="btnUndoOkey">Geri Al</button>
+        <button class="chip" id="btnBackFromOkey">Menü</button>
+      </div>
+    </header>
+    <main class="main">
+      <div class="table-wrap">
+        <table class="score-table">
+          <thead>
+            <tr id="okeyNameRow"></tr>
+          </thead>
+          <tbody id="okeyEventBody"></tbody>
+        </table>
+      </div>
+      <div id="okeyActionRow" style="margin-top:15px;"></div>
+    </main>
+  </section>
+
+
+  <!-- OKEY ESLI GAME SCREEN -->
+  <section id="okeyEsliGameScreen" class="screen game hidden">
+    <header class="topbar">
+      <div class="topbar-left">
+        <span class="badge">Okey Eşli</span>
+      </div>
+      <div class="topbar-right">
+        <button class="chip" id="btnUndoEsli">Geri Al</button>
+        <button class="chip" id="btnBackFromOkeyEsli">Menü</button>
+      </div>
+    </header>
+    <main class="main">
+      <div class="table-wrap">
+        <table class="score-table">
+          <thead>
+            <tr id="okeyEsliNameRow"></tr>
+          </thead>
+          <tbody id="okeyEsliEventBody"></tbody>
+        </table>
+      </div>
+      <div id="okeyEsliActionRow" style="margin-top:15px;"></div>
+    </main>
+  </section>
+
+
+<!-- WINNER MODAL -->
+<div id="winnerModal" class="backdrop hidden"></div>
+<div id="winnerBox" class="sheet hidden" style="text-align:center;">
+  <div style="font-size:50px;">🏆</div>
+  <div id="winnerText" style="font-size:20px;font-weight:700;margin:10px 0;"></div>
+  <button class="primary-btn btn-101" id="btnCloseWinner">Yeni Oyun</button>
+</div>
+
+</body>
+</html>
